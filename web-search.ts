@@ -224,13 +224,18 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	// web_search 使用引导：追加到系统提示词，提示模型优先使用原生 web_search 工具
-	// （服务端自动执行搜索），而不是用 bash/curl 抓网页或直接采用 wiki 历史快照。
+	// （服务端自动执行搜索，返回精炼结果），而不是用 bash/curl 抓网页或直接采用 wiki 历史快照。
 	// 实测：仅注入工具不保证模型会主动调用（深圳南山测试中模型偏好 curl）；
 	// 而在提示词中明确引导后（此前会话“只用原生 web_search 工具”实验）模型会调用。
+	// 成本依据：同一任务 web_search 方案累计 token ≈ 8.7k，curl 方案 ≈ 22k（约 2.5 倍差距），
+	// 故 curl/bash 抓取仅作为 web_search 不可用时的降级方案。
 	const WEB_SEARCH_GUIDE =
 		"\n\n[web_search 使用说明] 当前会话已启用 DeepSeek 原生 web_search（服务端自动联网搜索）。" +
-		"当需要查询实时或时效性信息（如天气、新闻、股价、最新数据等）时，请优先使用 search / open_page / find_in_page " +
-		"工具进行联网搜索（无需手工拼 URL 或抓网页）。不要用 bash/curl 抓取网页，也不要直接采用本地 wiki 中的历史快照（可能已过期）。";
+		"当需要查询实时或时效性信息（如天气、新闻、股价、最新数据等）时，**请优先使用 search / open_page / find_in_page " +
+		"工具进行联网搜索**（无需手工拼 URL 或抓网页）：服务端直接返回精炼结果，token 消耗远低于 curl/bash 抓取" +
+		"（实测同一任务约省 60%）。**bash/curl 抓取网页只是 web_search 不可用时的降级方案**；" +
+		"即使 wiki 中记录了具体站点的 curl 抓取方法，也请先尝试用 search 工具获取，curl 仅在 search 无法满足时使用。" +
+		"不要直接采用本地 wiki 中的历史快照（可能已过期）。";
 
 	// 互斥 + 引导：web_search 开启且当前模型为 deepseek 时：
 	//   1) 从系统提示词剔除 bing-cn-search 技能块（互斥）
