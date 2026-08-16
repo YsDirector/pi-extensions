@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gotgenes/pi-packages/main/packages/pi-permission-system/schemas/permissions.schema.json",
+
+  // 策略：默认全部放行；仅"危险命令"弹窗审查（pi-web 中显示倒计时，60 秒未确认自动拒绝）
+  // 详见 ~/dev/pi-permission-system/PATCHES.md
+  "permission": {
+    "*": "allow",
+    "bash": {
+      "*": "allow",
+
+      // ── 危险：删除类命令 → 弹窗审查（即使非 sudo）─────────────
+      "rm *": "ask",
+      "rmdir *": "ask",
+      "unlink *": "ask",
+      "shred *": "ask",
+
+      // ── 危险：清空回收站 → 弹窗审查 ─────────────────────────────
+      // 注意顺序：必须放在 "gio trash *" 允许规则之后（last-match-wins）
+      "trash-empty*": "ask",
+      "trash-rm *": "ask",
+
+      // ── 安全：把文件/目录放入回收站 → 静默放行 ──────────────────
+      "trash *": "allow",
+      "trash-put *": "allow",
+      "gio trash *": "allow",
+
+      // ── 危险：清空回收站（gio 变体）→ 后置规则覆盖上面的 allow ──
+      "gio trash empty*": "ask",
+      "gio trash --empty*": "ask",
+
+      // ── 危险：sudo 类 → 弹窗审查（wrapper 规则本身也会 floor 到 ask）──
+      "sudo *": "ask"
+    }
+  }
+}

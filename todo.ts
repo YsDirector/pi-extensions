@@ -70,11 +70,17 @@ export default function (pi: ExtensionAPI) {
 	/**
 	 * 判断当前生效的 "todo" 工具是否仍是本扩展注册的（未被第三方覆盖）。
 	 * 只在自身已注册后调用：sourceInfo 含 SELF_MARKER 说明本扩展的注册仍生效。
+	 * pi 0.84.2 起本地扩展的 sourceInfo.path 为扩展文件路径、source 为 "local"，
+	 * 不再含 "pi-deck-todo"，因此补充文件名匹配（…/todo.ts）。
 	 */
 	function isOwnTodo(): boolean {
 		const t = pi.getAllTools().find((x) => x.name === "todo");
 		const info = t?.sourceInfo as { path?: string; source?: string } | undefined;
-		return Boolean(info?.path?.includes(SELF_MARKER) || info?.source?.includes(SELF_MARKER));
+		return Boolean(
+			info?.path?.includes(SELF_MARKER)
+			|| info?.source?.includes(SELF_MARKER)
+			|| (typeof info?.path === "string" && /(^|[\\/])todo\.ts$/.test(info.path))
+		);
 	}
 
 	/** 把当前状态写入会话 custom entry，供后续 session_start / 分支切换时重建 */
