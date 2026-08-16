@@ -10,7 +10,6 @@
 | `sudo-run.ts` | `sudo_run` — 审批 + 密码输入 + RPC 模态执行 root 命令 |
 | `todo.ts` | 待办列表（`todo` 工具） |
 | `web-search.ts` | DeepSeek 原生 web_search 工具注入 |
-| `nul-redirect-fix.ts` | 其他运行时修复 |
 
 ## 维护
 
